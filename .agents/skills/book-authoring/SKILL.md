@@ -1,9 +1,9 @@
 ---
 name: book-authoring
-description: Create, extend, or edit Markdown books and handbooks in this repository using the GitHub Book Reader's portable book-folder structure. Use when asked to write chapters, revise existing books, reorganize a handbook, or create agent-readable documentation.
+description: Create, extend, or edit Markdown books, handbooks and flashcard decks using Tuxlibo's portable Git folder format. Use for chapters, book revisions, vocabulary cards, interview preparation and other study decks.
 ---
 
-# Book authoring
+# Book and card deck authoring
 
 ## Before editing
 
@@ -12,14 +12,30 @@ description: Create, extend, or edit Markdown books and handbooks in this reposi
 3. Inspect the existing table of contents, relative links, glossary, terminology, and tone. Preserve established conventions unless the task explicitly changes them.
 4. Use the structure in [book-structure.md](references/book-structure.md) and the starter in [book-template.md](assets/book-template.md).
 
+## Choose the content type
+
+Use a normal book folder for sequential chapters and a separate card deck folder for two-sided study cards. Never place card files inside a folder intended to remain a normal book: the reader scans recursively and treats a folder containing any valid card as a deck, ignoring its ordinary Markdown files in study mode. Keep book and deck folders as siblings, not nested inside one another.
+
 ## Required book layout
 
 - A book is a folder in a GitHub repository, identified by its repository, branch, and folder path.
 - Its root contains `README.md` or `index.md`; prefer `README.md` for new books.
 - Chapters are ordinary `.md` files, optionally organized in subfolders. Nested `README.md` and `index.md` files are chapters, not additional metadata roots.
-- Only the root `README.md` or `index.md` may contain book-level YAML frontmatter.
+- Only the root `README.md` or `index.md` may contain book-level YAML frontmatter. Card-level frontmatter is a separate format, used only in card decks.
 - Put all chapter content in standard GitHub-flavored Markdown; use relative links and repository-contained assets.
 - Do not put executable application code, secrets, agent instructions masquerading as content, or deployment configuration into book files.
+
+## Card deck layout
+
+- A deck is a selected Git repository folder containing one or more Markdown files with YAML frontmatter `type: card`.
+- Prefer a root `README.md` with optional `title` and `toc` metadata; do not mark the deck introduction itself as a card.
+- Each card occupies its own Markdown file. Use stable, naturally sortable filenames such as `01-event-loop.md`.
+- Start each card with YAML frontmatter containing exactly the required `type: card` field (additional metadata is not needed).
+- After the frontmatter, use the first standalone `---` outside fenced code as the front/back separator. Both sides must be nonempty. Prefer blank lines around the separator; avoid extra standalone separators on the front.
+- Write one focused question, term or concept on the front and its answer on the back. Preserve the user's requested language, examples and difficulty. Do not expose the answer on the front.
+- Use ordinary Markdown, relative images, fenced code, Mermaid and math where useful. Do not use pagebreak comments to divide card sides.
+- Keep filenames stable: learned status is tracked by relative card file path. Do not claim spaced repetition is supported; progress is the fraction of cards marked known.
+- Follow the [deck format reference](references/book-structure.md#card-decks) and use [card-template.md](assets/card-template.md) and [deck-template.md](assets/deck-template.md).
 
 ## Writing and editing rules
 
@@ -34,7 +50,16 @@ description: Create, extend, or edit Markdown books and handbooks in this reposi
 9. Do not silently invent facts, references, implementation behavior, or citations. Mark uncertainties and unresolved decisions.
 10. Keep links and assets relative to the chapter or book folder; avoid absolute machine paths and links to uncommitted local files.
 
-## Completion checklist
+## Card deck completion checklist
+
+- Deck folder is separate from all book folders.
+- Root README title and optional TOC are valid; TOC lists actual relative card paths.
+- Every study file has valid YAML with `type: card`, a standalone separator outside fenced code, and two nonempty sides.
+- Questions and answers are accurate, focused, and in the requested language.
+- Filenames are stable and ordering is intentional; assets resolve relative to each card.
+- Ordinary README files are not marked as cards. Verify the reader's parser tests when available.
+
+## Book completion checklist
 
 - Root entry file exists and is a useful introduction.
 - Every chapter is a Markdown file under the book folder.
@@ -48,4 +73,4 @@ description: Create, extend, or edit Markdown books and handbooks in this reposi
 
 ## Scope
 
-This skill defines the **current reader-compatible format**. The reader currently discovers Markdown files recursively and recognizes root frontmatter and explicit pagebreak comments. Do not claim that richer annotation IDs, cross-chapter glossary popovers, or automatic pagination are implemented until the reader supports them.
+This skill defines the **current reader-compatible format**. The reader discovers Markdown files recursively, recognizes root frontmatter and explicit pagebreak comments, and supports two-sided cards with per-file frontmatter and learned-card progress. Do not claim that richer annotation IDs, cross-chapter glossary popovers, or automatic pagination are implemented until the reader supports them.

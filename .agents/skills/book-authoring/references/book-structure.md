@@ -1,6 +1,6 @@
-# Book folder specification
+# Book and card deck folder specification
 
-This specification matches `github-book-reader/src/book.ts` and `github-book-reader/README.md` in this repository.
+This specification follows the reader implementations in `github-book-reader/src/book.ts` and `github-book-reader/src/cards.ts`.
 
 ## Example tree
 
@@ -63,6 +63,71 @@ Annotations may eventually reference a file, heading path, selected quote, surro
 - Avoid identical boilerplate paragraphs that are hard to distinguish.
 - Never embed issue IDs or comments into prose unless the user explicitly requests that.
 - Do not invent stable annotation ID syntax: it is not part of the current book format.
+
+## Card decks
+
+Decks are imported through the same repository/folder selector as books and appear on the separate Cards shelf. Keep decks and books in sibling folders because discovery is recursive and any valid card causes the selected folder to be classified as a deck.
+
+```text
+javascript-cards/
+├── README.md
+├── 01-event-loop.md
+├── 02-promises.md
+└── assets/
+    └── event-loop.svg
+```
+
+The root README may provide `title` and a `toc` listing individual card paths. It is not a study card unless explicitly marked `type: card`; normally leave it unmarked.
+
+```markdown
+---
+type: card
+---
+
+What is a JavaScript microtask?
+
+---
+
+A queued job that runs after the current execution stack clears,
+before the next task is processed.
+```
+
+The parser removes the opening YAML frontmatter and splits at the first line containing exactly three hyphens (up to three leading spaces and optional trailing whitespace) outside a fenced code block. All remaining Markdown belongs to the back, including subsequent horizontal rules. Both sides must be nonempty. A file marked as a card but missing either side or the separator causes an import error. Non-card Markdown files are ignored in study mode. Natural filename ordering applies unless root TOC metadata specifies file paths.
+
+### Other examples
+
+Vocabulary card:
+
+```markdown
+---
+type: card
+---
+
+die Selbstständigkeit
+
+---
+
+Independence; autonomy.
+
+*Ein Auslandssemester fördert die Selbstständigkeit.*
+```
+
+Technical interview card:
+
+```markdown
+---
+type: card
+---
+
+What does `useMemo` cache?
+
+---
+
+The result of a calculation between renders, provided its
+dependencies have not changed. It is a performance optimization.
+```
+
+Use a stable relative filename per card; the reader tracks known cards by that path. The shelf progress is the learned fraction, not the fraction viewed. Spaced repetition and guest-to-account study progress migration are not currently implemented.
 
 ## Validation
 
